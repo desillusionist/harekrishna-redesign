@@ -283,6 +283,54 @@ footer.site .wrap{padding-block:36px;display:grid;gap:28px}
 .f-bottom{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:95;max-width:calc(100% - 32px)}
 @media (min-width:1000px){.toast{bottom:24px}}
+
+/* ---- Polish pass (2026-12-02): rhythm, phone density, states ---- */
+a,button{-webkit-tap-highlight-color:transparent}
+.btn{transition:transform .12s ease,border-color .15s ease,filter .15s ease}
+.btn:active{transform:scale(.97)}
+.card,.row,.proj,.tile{transition:background-color .15s ease,border-color .15s ease}
+.card:active .thumb{filter:brightness(.95)}
+.row:active,.proj:active{background:var(--surface-2)}
+.meta{gap:2px 10px}
+.meta time{font-variant-numeric:tabular-nums}
+.card h3{text-wrap:pretty}
+blockquote.guru p{text-wrap:pretty}
+blockquote.guru.long p{font-size:clamp(20px,2.3vw,28px);line-height:1.4}
+blockquote.guru.long{max-width:820px}
+.row{align-items:start}
+.row .row-thumb,.row .ic{margin-top:2px}
+.row time{padding-top:3px}
+.row .t{text-wrap:pretty}
+.proj b{overflow-wrap:normal;word-break:normal}
+@media (max-width:699px){
+  .proto{font-size:12px}
+  .proto .wrap{flex-wrap:nowrap;padding-block:5px}
+  .proto .wrap>span:first-child{display:none}
+  .proto .wrap>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hero .wrap{padding-block:28px 32px;gap:22px}
+  blockquote.guru p{font-size:23px}
+  blockquote.guru.long p{font-size:20px}
+  blockquote.guru footer{font-size:14px}
+  .section{padding-block:32px}
+}
+@media (max-width:639px){
+  .cards .card:not(:first-child){grid-template-columns:128px minmax(0,1fr);grid-template-areas:"th h" "th m";column-gap:12px;row-gap:4px;align-items:start}
+  .cards .card:not(:first-child) .thumb{grid-area:th;border-radius:10px}
+  .cards .card:not(:first-child) h3{grid-area:h;font-size:15px}
+  .cards .card:not(:first-child) .meta{grid-area:m;font-size:12px}
+  .cards .card:not(:first-child) .thumb .play{position:absolute;left:6px;bottom:6px;width:28px;height:28px}
+  .cards .card:not(:first-child) .thumb .play svg{width:12px;height:12px}
+  .cards .card:not(:first-child) .thumb .dur{right:4px;bottom:4px;font-size:11px;padding:1px 4px}
+  .row{grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+  .row time{grid-column:2;grid-row:2;padding-top:0}
+  .important a{grid-template-columns:1fr;gap:6px}
+  .proj{padding:12px}
+  .proj b{font-size:15px}
+  .panel{padding:16px}
+  .cal-item{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px}
+  .cal-item .d b{font-size:22px}
+  .cal-item .d small{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -553,7 +601,7 @@ home(){
     <div class="wrap">
       <a class="event-chip" ${safeUrl(H.banner.url)?`href="${esc(H.banner.url)}" target="_blank" rel="noopener"`:'href="#calendar"'}><span class="dot"></span><span class="t">${esc(H.banner.title)}</span></a>
       <div style="display:grid;gap:12px"><span class="eyebrow">Слово Гуру</span>
-      <blockquote class="guru"><p>«${esc(H.guru.text.replace(/[«»]/g,''))}»</p>
+      <blockquote class="guru${H.guru.text.length>220?' long':''}"><p>«${esc(H.guru.text.replace(/[«»]/g,''))}»</p>
       <footer>${esc(H.guru.author)} · ${esc(H.guru.source)}</footer></blockquote></div>
       <div class="hero-ctas"><a class="btn primary" href="#mission">Узнать о миссии</a><a class="btn" href="#teaching">Начать с учения</a></div>
     </div></section>
@@ -592,7 +640,7 @@ home(){
 
   <section class="section" style="background:var(--surface-2)"><div class="wrap">
     <div class="section-head"><div class="left"><span class="eyebrow">Экосистема</span><h2>Наши проекты</h2></div><a class="link-more" href="#mission-projects">Все проекты ${I.arrow}</a></div>
-    <div class="projects">${DATA.projects.map(([u,d])=>`<a class="proj" href="#" data-toast="Откроется ${u}"><b>${u}</b><span>${d}</span></a>`).join('')}</div>
+    <div class="projects">${DATA.projects.map(([u,d])=>`<a class="proj" href="#" data-toast="Откроется ${u}"><b>${u.replace(/\./g,'<wbr>.')}</b><span>${d}</span></a>`).join('')}</div>
   </div></section>`;
 },
 mission(){
@@ -615,7 +663,7 @@ mission(){
 },
 'mission-history'(){ return pageHead('История миссии',[['Миссия','mission'],['История']],'',missionSub('mission-history'))+placeholder('Страница «История миссии» переносится с текущего сайта без изменений текста. В прототипе показан только шаблон раздела.'); },
 'mission-homily'(){ return pageHead('Проповедь и проповедники',[['Миссия','mission'],['Проповедь']],'',missionSub('mission-homily'))+placeholder('Список проповедников с карточками: фото, город, ссылки на трансляции и встречи. Наполняется из текущего раздела.'); },
-'mission-projects'(){ return pageHead('Проекты',[['Миссия','mission'],['Проекты']],'Сайты, приложения и архивы миссии.',missionSub('mission-projects'))+`<section class="section"><div class="wrap"><div class="projects">${DATA.projects.map(([u,d])=>`<a class="proj" href="#" data-toast="Откроется ${u}"><b>${u}</b><span>${d}</span></a>`).join('')}</div></div></section>`; },
+'mission-projects'(){ return pageHead('Проекты',[['Миссия','mission'],['Проекты']],'Сайты, приложения и архивы миссии.',missionSub('mission-projects'))+`<section class="section"><div class="wrap"><div class="projects">${DATA.projects.map(([u,d])=>`<a class="proj" href="#" data-toast="Откроется ${u}"><b>${u.replace(/\./g,'<wbr>.')}</b><span>${d}</span></a>`).join('')}</div></div></section>`; },
 donation(){ return pageHead('Пожертвования',[['Миссия','mission'],['Пожертвования']],'Поддержите служение миссии: издание книг, архивы, трансляции и праздники.',missionSub('donation'))+`<section class="section"><div class="wrap"><div class="teachers">
   ${[['Книги и переводы','Издание и перевод книг учителей линии'],['Архивы','Оцифровка и расшифровка лекций'],['Праздники','Проведение фестивалей и программ']].map(x=>`<div class="teacher"><span class="eyebrow">Направление</span><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}
   </div><p class="note" style="margin-top:20px">Реквизиты и способы перевода берутся из текущей страницы «Пожертвования». В прототипе они не показаны.</p></div></section>`; },
